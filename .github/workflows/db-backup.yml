@@ -9,21 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
-      - name: Check URL shape (no secret printed)
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      - name: Install pg_dump 17
         run: |
-          u="$SUPABASE_DB_URL"
-          rest="${u#postgresql://}"; userinfo="${rest%%@*}"; user="${userinfo%%:*}"; pass="${userinfo#*:}"; host="${rest#*@}"
-          echo "starts with postgresql:// -> $([[ $u == postgresql://* ]] && echo yes || echo no)"
-          echo "user = $user"
-          echo "host = $host"
-          echo "password length = ${#pass}"
-          echo "password has brackets -> $([[ $pass == *[\[\]]* ]] && echo YES || echo no)"
-          echo "password has spaces -> $([[ $pass == *' '* ]] && echo YES || echo no)"
-          echo "password non-alphanumeric chars -> $(printf '%s' "$pass" | tr -d 'A-Za-z0-9' | wc -c)"
-          echo "url has leading/trailing whitespace -> $([[ $u != "${u#"${u%%[![:space:]]*}"}" || $u != "${u%"${u##*[![:space:]]}"}" ]] && echo YES || echo no)"
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
       - name: Dump
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
@@ -31,8 +23,10 @@ jobs:
           DB_URL=$(printf '%s' "$SUPABASE_DB_URL" | tr -d '\r\n\t ')
           echo "::add-mask::$DB_URL"
           mkdir -p backups
-          supabase db dump --db-url "$DB_URL" --schema biz,ops -f backups/schema.sql
-          supabase db dump --db-url "$DB_URL" --schema biz,ops --data-only -f backups/data.sql
+          PGDUMP=/usr/lib/postgresql/17/bin/pg_dump
+          $PGDUMP "$DB_URL" --schema=biz --schema=ops --schema-only --no-owner --no-privileges -f backups/schema.sql
+          $PGDUMP "$DB_URL" --schema=biz --schema=ops --data-only --no-owner --no-privileges -f backups/data.sql
+          ls -l backups
       - name: Commit
         run: |
           git config user.name backup-bot
