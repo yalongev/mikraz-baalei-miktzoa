@@ -14,9 +14,11 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
+          DB_URL=$(printf '%s' "$SUPABASE_DB_URL" | tr -d '\r\n\t ')
+          echo "::add-mask::$DB_URL"
           mkdir -p backups
-          supabase db dump --db-url "$SUPABASE_DB_URL" --schema biz,ops -f backups/schema.sql
-          supabase db dump --db-url "$SUPABASE_DB_URL" --schema biz,ops --data-only -f backups/data.sql
+          supabase db dump --db-url "$DB_URL" --schema biz,ops -f backups/schema.sql
+          supabase db dump --db-url "$DB_URL" --schema biz,ops --data-only -f backups/data.sql
       - name: Commit
         run: |
           git config user.name backup-bot
