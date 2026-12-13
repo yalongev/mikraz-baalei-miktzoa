@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict SzQRQdyJ3t4qLg3eXigpPzJy41Ec7eZ6ue7y4kMZQfsR6uFfmqT34cQM1CkDuUV
+\restrict CvzMSOcfymdPbo1PMIzWAuilDM69YmuEb14iUk3bcgXApi3niUVAB912sXN4Bd4
 
 -- Dumped from database version 17.12
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -81,6 +81,7 @@ COPY biz.bids (id, job_id, pro_id, price, available_at, note, lead_fee, status, 
 --
 
 COPY ops.methodology_notes (id, created_at, source_project, stage, insight, evidence, used_in_lecture) FROM stdin;
+1	2026-12-12 23:43:40.843191+00	יזמות - מכרז לבעלי מקצוע	שלד ניהול	הגדרת סוד וגיבוי לילי לקחה כ-30 דקות ו-5 ניסיונות (כתובת לא תקינה, סיסמה בפרויקט הלא נכון, אי-התאמת גרסה). לבעל עסק לא טכני זה חסם; בתבנית ההטמעה צריך מדריך מצולם צעד-צעד או שהשלב יבוצע על ידי המטמיע.	journal/2026-12.md, 2026-12-13	f
 \.
 
 
@@ -118,7 +119,7 @@ SELECT pg_catalog.setval('biz.trades_id_seq', 5, true);
 -- Name: methodology_notes_id_seq; Type: SEQUENCE SET; Schema: ops; Owner: -
 --
 
-SELECT pg_catalog.setval('ops.methodology_notes_id_seq', 1, false);
+SELECT pg_catalog.setval('ops.methodology_notes_id_seq', 1, true);
 
 
 --
@@ -139,5 +140,5 @@ SELECT pg_catalog.setval('ops.skills_id_seq', 1, false);
 -- PostgreSQL database dump complete
 --
 
-\unrestrict SzQRQdyJ3t4qLg3eXigpPzJy41Ec7eZ6ue7y4kMZQfsR6uFfmqT34cQM1CkDuUV
+\unrestrict CvzMSOcfymdPbo1PMIzWAuilDM69YmuEb14iUk3bcgXApi3niUVAB912sXN4Bd4
 
